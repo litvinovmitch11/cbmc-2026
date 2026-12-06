@@ -210,6 +210,10 @@ unsigned long long fio_crc64(const unsigned char *buffer, unsigned long length)
 	return crc;
 }
 
+static void assume_message_char(char ch) {
+  __CPROVER_assume(ch == ' ' || (ch >= 'a' && ch <= 'z'));
+}
+
 void check_unique() {
   char buf1[STRLEN+1];
   buf1[STRLEN] = 0;
@@ -218,6 +222,12 @@ void check_unique() {
   //TODO: здесь нужно написать свои ограничения, которые гарантируют следующее:
   //TODO: если в буферах buf1 и buf2 разные строки и каждый их символ либо пробел, либо буква от `a` (латинская) до `z`
   //TODO: то crc64 хэши этих буферов различны
+  for (size_t i = 0; i < STRLEN; ++i) {
+    assume_message_char(buf1[i]);
+    assume_message_char(buf2[i]);
+  }
+  __CPROVER_assume(memcmp(buf1, buf2, STRLEN) != 0);
+  assert(fio_crc64((const unsigned char *)buf1, STRLEN) != fio_crc64((const unsigned char *)buf2, STRLEN));
 }
 
 #define HASH 17625494597720145299
@@ -229,4 +239,8 @@ void check_decode() {
   //TODO: сообщение должно быть помещено в буфер buf для проверки
   //TODO: чтобы проверить правильность своих ограничений, попробуйте написать отдельный код, в котором захэшировать своё сообщение, и выполните его как обычную C программу
   //TODO: затем попробуйте обратить полученный хэш при помощи своих ограничений и CBMC
+  for (size_t i = 0; i < STRLEN; ++i) {
+    assume_message_char(buf[i]);
+  }
+  assert(fio_crc64((const unsigned char *)buf, STRLEN) != HASH);
 }

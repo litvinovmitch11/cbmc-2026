@@ -10,7 +10,7 @@ bool have_different_signs(int x, int y) {
 
 bool have_different_signs_optimized(int x, int y) {
   //TODO: нельзя использовать: &&, ||, ?: (тернарный оператор условия), for, if
-  return true;
+  return (x < 0) != (y < 0);
 }
 
 void check1(int x, int y) {
@@ -23,7 +23,7 @@ int abs(int x) {
 
 int abs_optimized(int x) {
   //TODO: нельзя использовать: ?: (тернарный оператор условия), for, if
-  return 0;
+  return x * (1 - 2 * (x < 0));
 }
 
 void check2(int c) {
@@ -46,7 +46,7 @@ bool is_power_of_two(unsigned int x) {
 
 bool is_power_of_two_optimized(unsigned int v) {
   //TODO: нельзя использовать: ?: (тернарный оператор условия), for, if
-  return true;
+  return v > 0 && (v & (v - 1)) == 0;
 }
 
 void check3(int c) {
